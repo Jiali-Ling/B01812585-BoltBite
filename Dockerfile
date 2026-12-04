@@ -36,6 +36,10 @@ COPY . .
 # change that adds "merchant" runs on MySQL only. Allow "merchant" from the start.
 RUN sed -i "s/\['admin', 'user', 'guest'\]/['admin', 'merchant', 'user', 'guest']/" \
     database/migrations/2025_11_18_150317_add_role_to_users_table.php
+
+# Render serves the site over HTTPS through a proxy. Trust it, so CSS/JS links
+# are generated as https:// (otherwise the browser blocks them and the page has no styling).
+RUN sed -i 's/    protected \$proxies;/    protected $proxies = "*";/' app/Http/Middleware/TrustProxies.php
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=assets /app/public/build ./public/build
 
